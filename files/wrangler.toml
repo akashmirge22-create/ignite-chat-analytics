@@ -1,0 +1,8 @@
+name = "ignite-chat-analytics"
+pages_build_output_dir = "public"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ignite-chat-analytics"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

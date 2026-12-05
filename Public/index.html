@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chats waiting · Ignite</title>
+<meta name="theme-color" content="#1f5c4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1f4f1; --surface:#fafbfa; --ink:#17211c; --muted:#5b6b62; --line:#d2dad4;
+  --pine:#1f5c4a; --signal:#c2410c; --grey-bar:#9aa89f; --wash:#e6ece7;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --paper:#111915; --surface:#17211c; --ink:#e7eee9; --muted:#9aaba1; --line:#2b3a32;
+         --pine:#58b895; --signal:#f08a5a; --grey-bar:#5d6e64; --wash:#1d2a23; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Mukta,system-ui,sans-serif;
+     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 20px 64px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;border-bottom:1px solid var(--line);padding-bottom:12px}
+header .brand{font-weight:800;font-size:1.05rem;margin:0}
+nav{display:flex;gap:4px;margin-left:-8px}
+nav a{padding:6px 8px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--signal)}
+#stamp{margin-left:auto;color:var(--muted);font-size:.9rem}
+h1.lead{font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1.12;font-weight:800;margin:36px 0 6px;letter-spacing:-.01em;max-width:18ch}
+h1.lead .n{color:var(--signal)}
+h1.lead.ok{color:var(--pine)}
+.sub{color:var(--muted);margin:0 0 28px;font-size:1.05rem}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 4px}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 12px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip div{padding:14px 16px;border-left:1px solid var(--line)}
+.strip div:first-child{border-left:0;padding-left:0}
+.strip dt{color:var(--muted);font-size:.9rem}
+.strip dd{margin:0;font-size:1.9rem;font-weight:800}
+.cols{display:grid;grid-template-columns:3fr 2fr;gap:40px;margin-bottom:44px}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:560px;width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:baseline}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;color:var(--muted);text-align:left;font-size:.9rem;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+td.wait{font-weight:800;white-space:nowrap}
+td.wait.slow{color:var(--signal)}
+td.wait.late{color:var(--signal);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+td.when,td.ag{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;min-height:40px}
+.tools input{flex:1 1 220px}
+.agent-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.track{height:14px;background:var(--wash);border-radius:3px;display:flex;overflow:hidden}
+.track .p{background:var(--signal)} .track .o{background:var(--pine)}
+.agent-row .num{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.agent-row .num b{color:var(--ink)}
+.empty,.error{padding:28px 0;color:var(--muted)}
+.error b{color:var(--signal)}
+.banner{background:var(--wash);border-left:4px solid var(--signal);padding:8px 12px;margin:14px 0 0;font-size:.92rem}
+.more{display:inline-block;margin-top:12px;font-weight:600}
+@media (max-width:760px){
+  .strip{grid-template-columns:1fr 1fr}
+  .strip div:nth-child(3){border-left:0;padding-left:0}
+  .strip div:nth-child(n+3){border-top:1px solid var(--line)}
+  .cols{grid-template-columns:1fr;gap:32px}
+  td.when,th.when{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand">Ignite chats</p>
+    <nav aria-label="Pages">
+      <a href="#/overview" data-r="overview">Overview</a>
+      <a href="#/pending" data-r="pending">Waiting for reply</a>
+      <a href="#/agents" data-r="agents">Agents</a>
+    </nav>
+    <span id="stamp" aria-live="polite"></span>
+  </header>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let data = null, err = null;
+const flt = { q: '', ag: '' };
+
+const currentRoute = () => {
+  const r = location.hash.replace(/^#\/?/, '') || 'overview';
+  return ['overview', 'pending', 'agents'].includes(r) ? r : 'overview';
+};
+
+function fmtWait(iso) {
+  const m = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
+  if (m < 60) return m + ' min';
+  if (m < 1440) return Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  return Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h';
+}
+const waitClass = (iso) => {
+  const m = (Date.now() - Date.parse(iso)) / 60000;
+  return m >= 1440 ? 'late' : m >= 60 ? 'slow' : '';
+};
+const fmtWhen = (iso) =>
+  new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+async function load() {
+  try {
+    const r = await fetch('/api/stats', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    data = await r.json();
+    err = null;
+  } catch (e) {
+    err = e.message;
+  }
+  paint();
+}
+
+/* ---------- views ---------- */
+
+function overviewHtml() {
+  const t = data.totals, list = data.pending;
+  const head = t.pending
+    ? `<h1 class="lead"><span class="n">${t.pending}</span> ${t.pending === 1 ? 'chat is' : 'chats are'} waiting for a reply</h1>
+       <p class="sub">The longest wait is ${esc(fmtWait(list[0].last_customer_at))}, from ${esc(list[0].name || 'a customer')}.</p>`
+    : `<h1 class="lead ok">No chat is waiting for a reply</h1><p class="sub">Every open chat has been answered.</p>`;
+
+  const strip = `<dl class="strip">
+    <div><dt>Wrote today</dt><dd>${t.active_today}</dd></div>
+    <div><dt>Open and answered</dt><dd>${t.open_answered}</dd></div>
+    <div><dt>Closed today</dt><dd>${t.closed_today}</dd></div>
+    <div><dt>Closed without a reply</dt><dd>${t.closed_unreplied_today}</dd></div>
+  </dl>`;
+
+  const maxOpen = Math.max(1, ...data.agents.map((a) => a.open));
+  const agents = data.agents.length
+    ? data.agents.map((a) => agentRow(a, maxOpen)).join('')
+    : '<p class="empty">No agent data yet.</p>';
+
+  const top = list.slice(0, 8);
+  const preview = top.length
+    ? `<h2>Waiting longest</h2>
+       <table><thead><tr><th>Customer</th><th class="ag">Agent</th><th>Waiting</th></tr></thead><tbody>
+       ${top.map((c) => `<tr><td>${esc(c.name || 'Unnamed')}</td><td class="ag">${esc(c.agent || 'Unassigned')}</td>
+          <td class="wait ${waitClass(c.last_customer_at)}">${esc(fmtWait(c.last_customer_at))}</td></tr>`).join('')}
+       </tbody></table>
+       <a class="more" href="#/pending">See all ${t.pending} waiting chats</a>`
+    : '';
+
+  return head + strip + `
+    <div class="cols">
+      <section>
+        <h2>Last 14 days</h2>
+        <p class="hint">Messages from customers and messages sent by your team, per day (IST).</p>
+        <div class="scroll">${chartSvg(data.days)}</div>
+        <p class="legend"><span><i style="background:var(--grey-bar)"></i>Customer messages</span><span><i style="background:var(--pine)"></i>Messages sent</span></p>
+      </section>
+      <section>
+        <h2>By agent</h2>
+        <p class="hint">Open chats, with the ones waiting for a reply in orange.</p>
+        ${agents}
+      </section>
+    </div>` + preview;
+}
+
+function chartSvg(days) {
+  const W = 640, H = 210, l = 30, r = 6, t = 12, b = 28;
+  const max = Math.max(5, ...days.flatMap((d) => [d.inbound, d.outbound]));
+  const bw = (W - l - r) / days.length, w = bw * 0.34;
+  const h = (v) => (v / max) * (H - t - b);
+  let g = '';
+  [0, 0.5, 1].forEach((f) => {
+    const y = H - b - f * (H - t - b);
+    g += `<line x1="${l}" x2="${W - r}" y1="${y}" y2="${y}" stroke="var(--line)"/>
+          <text x="${l - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(max * f)}</text>`;
+  });
+  days.forEach((d, i) => {
+    const x = l + i * bw + bw * 0.12;
+    const [yy, mm, dd] = d.day.split('-');
+    g += `<rect x="${x}" y="${H - b - h(d.inbound)}" width="${w}" height="${h(d.inbound)}" fill="var(--grey-bar)"><title>${dd}/${mm}: ${d.inbound} from customers</title></rect>
+          <rect x="${x + w + 2}" y="${H - b - h(d.outbound)}" width="${w}" height="${h(d.outbound)}" fill="var(--pine)"><title>${dd}/${mm}: ${d.outbound} sent</title></rect>`;
+    if (i % 2 === 0 || i === days.length - 1)
+      g += `<text x="${x + w}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${dd}/${mm}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily customer messages and messages sent, last 14 days">${g}</svg>`;
+}
+
+function agentRow(a, maxOpen) {
+  const answered = Math.max(0, a.open - a.pending);
+  const pct = (n) => (n / maxOpen) * 100;
+  return `<div class="agent-row"><span>${esc(a.agent)}</span>
+    <div class="track" role="img" aria-label="${a.pending} waiting, ${answered} answered">
+      <span class="p" style="width:${pct(a.pending)}%"></span><span class="o" style="width:${pct(answered)}%"></span></div>
+    <span class="num"><b>${a.pending}</b> waiting / ${a.open} open</span></div>`;
+}
+
+function agentsHtml() {
+  const maxOpen = Math.max(1, ...data.agents.map((a) => a.open));
+  return `<h1 class="lead" style="max-width:none;font-size:clamp(1.6rem,4vw,2.4rem)">Open chats by agent</h1>
+    <p class="sub">Orange is waiting for a reply, green is answered.</p>
+    ${data.agents.length ? data.agents.map((a) => agentRow(a, maxOpen)).join('') : '<p class="empty">No agent data yet.</p>'}`;
+}
+
+function pendingShell() {
+  return `<h1 class="lead" style="max-width:none;font-size:clamp(1.6rem,4vw,2.4rem)">Waiting for a reply</h1>
+    <p class="sub">The customer wrote last and no message has been sent since. Chats closed in DoubleTick are not listed.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search by name" aria-label="Search by name" value="${esc(flt.q)}">
+      <select id="ag" aria-label="Filter by agent"></select>
+    </div>
+    <div id="tbl"></div>`;
+}
+
+function fillPending() {
+  const sel = $('#ag');
+  const names = [...new Set(data.pending.map((c) => c.agent || 'Unassigned'))].sort();
+  sel.innerHTML = '<option value="">All agents</option>' +
+    names.map((n) => `<option ${n === flt.ag ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const q = flt.q.trim().toLowerCase();
+  const rows = data.pending.filter((c) =>
+    (!flt.ag || (c.agent || 'Unassigned') === flt.ag) && (!q || (c.name || '').toLowerCase().includes(q)));
+  const shown = rows.length === data.totals.pending ? '' :
+    `<p class="hint">Showing ${rows.length} of ${data.totals.pending} waiting chats${data.totals.pending > 200 ? ' (the oldest 200 are loaded)' : ''}.</p>`;
+  $('#tbl').innerHTML = rows.length
+    ? shown + `<table><thead><tr><th>Customer</th><th>Agent</th><th class="when">Last message</th><th>Waiting</th></tr></thead><tbody>
+        ${rows.map((c) => `<tr><td>${esc(c.name || 'Unnamed')}</td><td class="ag">${esc(c.agent || 'Unassigned')}</td>
+          <td class="when">${esc(fmtWhen(c.last_customer_at))}</td>
+          <td class="wait ${waitClass(c.last_customer_at)}">${esc(fmtWait(c.last_customer_at))}</td></tr>`).join('')}</tbody></table>`
+    : `<p class="empty">${data.pending.length ? 'No chat matches this filter.' : 'No chat is waiting for a reply.'}</p>`;
+}
+
+/* ---------- paint ---------- */
+
+function paint() {
+  const r = currentRoute();
+  document.querySelectorAll('nav a').forEach((a) =>
+    a.setAttribute('aria-current', a.dataset.r === r ? 'page' : 'false'));
+  const main = $('#main');
+
+  if (!data) {
+    main.innerHTML = err
+      ? `<div class="error"><p><b>The dashboard can't load its numbers.</b></p>
+         <p>The stats request failed (${esc(err)}). Check that the D1 database is bound as <code>DB</code> and that the schema has been created, then reload.</p></div>`
+      : '<p class="empty">Loading…</p>';
+    return;
+  }
+  $('#stamp').textContent = 'Updated ' +
+    new Date(data.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (r === 'pending') {
+    if (!$('#tbl')) main.innerHTML = pendingShell();
+    fillPending();
+  } else {
+    main.innerHTML = r === 'agents' ? agentsHtml() : overviewHtml();
+  }
+  if (err) main.insertAdjacentHTML('afterbegin',
+    `<p class="banner">Couldn't refresh just now. Showing the last numbers loaded.</p>`);
+}
+
+$('#main').addEventListener('input', (e) => {
+  if (e.target.id === 'q') { flt.q = e.target.value; fillPending(); }
+});
+$('#main').addEventListener('change', (e) => {
+  if (e.target.id === 'ag') { flt.ag = e.target.value; fillPending(); }
+});
+window.addEventListener('hashchange', () => { $('#main').innerHTML = ''; paint(); });
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+load();
+</script>
+</body>
+</html>
